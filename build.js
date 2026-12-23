@@ -17,13 +17,15 @@ const trees=[-17,-14,-5,-2,1.5,5,8.5,12,15].map(x=>[x,fy(x)-1.7]);
 const box=(z)=>[[T.x0,T.y0,z],[T.x1,T.y0,z],[T.x1,T.y1,z],[T.x0,T.y1,z]];
 const PW=372,PH=263,PX=4,PY=4;// розмір візуалізації в одиницях моделі (1116×789 px / 3) і зсув моделі відносно неї
 const lerpC=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-window.Build=class{constructor(cv,o){this.cv=cv;this.c=cv.getContext('2d');this.o=o;this.im=new Image();this.im.onload=()=>{this.ok=1;this.key=''};this.im.src='img/3-viz.webp';
+window.Build=class{constructor(cv,o){this.cv=cv;this.c=cv.getContext('2d');this.o=o;this.im=new Image();this.im.onload=()=>{this.ok=1;this.key=''};this.ready=o.still&&innerWidth<=700;// телефон бере вже готове двотонне зображення: без обробки пікселів
+  this.im.src=this.ready?'img/3-duo.webp':'img/3-viz.webp';
+  if(o.still){this.el=new Image();this.el.alt='';this.el.className='viz';this.el.src='img/3-duo.webp';cv.after(this.el)}
   const R=seeded(5);this.bars=[];let x=0;while(x<1){const w=.012+R()*.03;this.bars.push([x,Math.min(w,1-x)+.001,R()]);x+=w}}
- photo(W,H,D){const k=Math.max(W/PW,H/PH),ox=(W-PW*k)/2,oy=(H-PH*k)*.3;this.map={k,ox,oy};const w=Math.round(W*D),h=Math.round(H*D),a=document.createElement('canvas');a.width=w;a.height=h;const x=a.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(this.im,ox*D,oy*D,PW*k*D,PH*k*D);const I=x.getImageData(0,0,w,h),d=I.data,[A,B,C]=this.o.photo.map(rgb),R=seeded(3),cell=2.6*D,LUT=Array.from({length:1025},(_,i)=>{const l=i/1024;return l<.5?lerpC(A,B,l*2):lerpC(B,C,l*2-1)});
+ photo(W,H,D){const k=Math.max(W/PW,H/PH),ox=(W-PW*k)/2,oy=(H-PH*k)*.3;this.map={k,ox,oy};const w=Math.round(W*D),h=Math.round(H*D),a=document.createElement('canvas');a.width=w;a.height=h;const x=a.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(this.im,ox*D,oy*D,PW*k*D,PH*k*D);if(this.ready){this.ph=a;return}const I=x.getImageData(0,0,w,h),d=I.data,[A,B,C]=this.o.photo.map(rgb),R=seeded(3),cell=2.6*D,LUT=Array.from({length:1025},(_,i)=>{const l=i/1024;return l<.5?lerpC(A,B,l*2):lerpC(B,C,l*2-1)});
   for(let j=0,p=0;j<h;j++)for(let i=0;i<w;i++,p+=4){let l=(d[p]*.3+d[p+1]*.59+d[p+2]*.11)/255;l=clamp((l-.1)/.74);l=l*l*(3-2*l)*.6+l*.4;l+=(Math.sin((i+j)/cell*3.1416)*Math.sin((i-j)/cell*3.1416))*.045*(1-Math.abs(l-.5))+(R()-.5)*.035;l=clamp(l);const q=LUT[Math.round(l*1024)];d[p]=q[0];d[p+1]=q[1];d[p+2]=q[2]}
-  x.putImageData(I,0,0);this.ph=a}
+  x.putImageData(I,0,0);this.ph=a;if(this.el)a.toBlob(b=>{if(!b)return;const u=URL.createObjectURL(b),e=this.el;e.onload=()=>URL.revokeObjectURL(u);e.src=u},'image/jpeg',.94)}
  draw(t){const {cv,c,o}=this,D=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;const key=W+'x'+H+(this.ok||'');if(key!==this.key){this.key=key;this.last=-1;cv.width=Math.round(W*D);cv.height=Math.round(H*D);if(this.ok)this.photo(W,H,D)}
-  if(t>9.4&&!this.ok)t=6;t=Math.min(t,10);if(t===this.last)return;this.last=t;c.setTransform(D,0,0,D,0,0);c.globalAlpha=1;c.fillStyle=o.bg;c.fillRect(0,0,W,H);
+  t=Math.min(t,10);if(t===this.last)return;this.last=t;c.setTransform(D,0,0,D,0,0);c.globalAlpha=1;c.fillStyle=o.bg;c.fillRect(0,0,W,H);
   const a=io(clamp((t-2.7)/2.3)),b=io(clamp((t-5.7)/2.3)),m=this.map||{k:Math.max(W/PW,H/PH),ox:0,oy:0};
   const E={tx:0,ty:0,tz:HT/2,yaw:0,pit:0,D:900,S:Math.min(W/43,H*.8/HT),cx:W/2,cy:H*.53},G={tx:0,ty:6,tz:4,yaw:.5,pit:.5,D:75,S:Math.min(W/50,H/25),cx:W*.5,cy:H*.56},V={tx:-9,ty:0,tz:.8,yaw:-.13,pit:0,D:14,S:21*m.k,cx:m.ox+(178-PX)*m.k,cy:m.oy+(174-PY)*m.k};
   const K={};for(const k in E){const l=k==='S'||k==='D',f=(p,q,s)=>l?Math.exp(mix(Math.log(p),Math.log(q),s)):mix(p,q,s);K[k]=f(f(E[k],G[k],a),V[k],b)}if(a>0&&b<1)K.yaw+=Math.sin((t-2.7)*.5)*.05*a*(1-b);
@@ -42,4 +44,8 @@ window.Build=class{constructor(cv,o){this.cv=cv;this.c=cv.getContext('2d');this.
    const dr=io(clamp(t/1.3)),ax=1-clamp(a*2.5);if(ax>0){c.globalAlpha=ax;c.strokeStyle=o.ink;c.lineWidth=1.6;const y=P([0,0,0])[1];c.beginPath();c.moveTo(0,y);c.lineTo(W*dr,y);c.stroke();c.lineWidth=.8;for(const [x,z] of [[X0-.6,HP],[T.x0-.6,HT],[X1+2.2,HP]]){const q=P([x,0,z]);c.globalAlpha=ax*clamp((t-1)/.6);c.beginPath();c.moveTo(q[0]-K.S*1.4,q[1]);c.lineTo(q[0],q[1]);c.moveTo(q[0]-K.S*.9,q[1]);c.lineTo(q[0]-K.S*1.15,q[1]-K.S*.35);c.lineTo(q[0]-K.S*.65,q[1]-K.S*.35);c.closePath();c.stroke()}}}
   if(wipe>0&&this.ph){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;const w=cv.width,h=cv.height;for(const [x,bw,r] of this.bars){const e=io(clamp((wipe*1.7-x*.55-r*.15)));if(e<=0)continue;const X=Math.floor(x*w),B=Math.min(w-X,Math.ceil(bw*w)+1),Y=Math.floor(h*(1-e));if(B>0&&h-Y>0)c.drawImage(this.ph,X,Y,B,h-Y,X,Y,B,h-Y)}}
   c.globalAlpha=1}
- run(host){let t0=performance.now();const s=this;const v=+this.cv.dataset.speed||1;this.cv.addEventListener('click',()=>{t0=performance.now()});(function f(now){requestAnimationFrame(f);if(visible(host))s.draw(REDUCED?10:Math.max(0,(now-t0)/1000*v))})(t0)}}})();
+ run(host){const s=this,v=this.ready?1.9:+this.cv.dataset.speed||1;let t0=this.el?Infinity:performance.now(),dead=false;
+  this.play=now=>{t0=now||REDUCED?-1e9:performance.now()};
+  this.cv.addEventListener('click',()=>{if(!s.el||matchMedia('(hover:hover)').matches)s.play()});
+  (function f(now){requestAnimationFrame(f);if(!visible(host))return;let t=Math.max(0,(now-t0)/1000*v);if(!s.ok&&t>5.6&&t<1e4&&!dead){t=5.6;t0=now-t/v*1000}
+   if(!dead)try{s.draw(t)}catch(e){dead=true}host.classList.toggle('fin',!!s.el&&(t>=10||dead)&&s.el.complete&&s.el.naturalWidth>0)})(performance.now());return this}}})();
