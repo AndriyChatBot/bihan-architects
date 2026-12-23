@@ -1,0 +1,22 @@
+
+:where(.b){position:relative}.b{--hb:var(--ink);--hc:#fff;isolation:isolate;overflow:hidden}
+.hero .fr .b,.rg .mid .b{--hb:#fff;--hc:var(--ink)}
+.b:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}.b:after{transition:none}
+
+@keyframes ar{45%{translate:calc(44*var(--u)) calc(44*var(--u));opacity:1}46%{opacity:0}47%{translate:calc(-24*var(--u)) calc(-24*var(--u));opacity:0}to{translate:0 0;opacity:1}}
+[data-btn] .b{transition:color .3s ease .08s,background-color .35s,translate .45s var(--ease),box-shadow .45s var(--ease),opacity .6s ease,transform .7s var(--ease)}
+
+[data-btn="1"] .b:before{background:var(--hb);clip-path:polygon(0 101%,0 101%,25% 101%,25% 134%,50% 134%,50% 167%,75% 167%,75% 200%,100% 200%,100% 201%,0 201%);transition:clip-path .65s cubic-bezier(.45,0,.15,1)}
+
+[data-btn="2"] .b:before{background:var(--hb);transform:scaleX(0);transform-origin:100% 50%;transition:transform .55s cubic-bezier(.65,0,.15,1)}
+
+[data-btn="4"] .b:before{--l:linear-gradient(var(--acc),var(--acc));background:var(--l) 0 0/0 1px,var(--l) 100% 0/1px 0,var(--l) 100% 100%/0 1px,var(--l) 0 100%/1px 0;background-repeat:no-repeat;transition:background-size .6s cubic-bezier(.65,0,.15,1)}
+@media(hover:hover){
+[data-btn] .b:hover:after{animation:ar .6s cubic-bezier(.5,0,.2,1)}
+[data-btn="1"] .b:hover,[data-btn="2"] .b:hover{color:var(--hc)}
+[data-btn="1"] .b:hover:before{clip-path:polygon(0 -100%,0 -100%,25% -100%,25% -67%,50% -67%,50% -34%,75% -34%,75% -1%,100% -1%,100% 101%,0 101%)}
+[data-btn="2"] .b:hover:before{transform:none;transform-origin:0 50%}
+
+[data-btn="3"] .b:hover{--k:calc(10*var(--u));translate:calc(-1*var(--k)) calc(-1*var(--k));box-shadow:var(--k) var(--k) 0 var(--hs,var(--ink));z-index:3}[data-btn="3"] .hero .fr .b,[data-btn="3"] .b.out{--hs:var(--acc)}[data-btn="3"] .rg .mid .b{--hs:#fff}[data-btn="3"] .b.out:hover{box-shadow:inset 0 0 0 1px var(--ink),var(--k) var(--k) 0 var(--acc)}[data-btn="3"] .ask .b:hover{box-shadow:calc(var(--so) + var(--k)) calc(var(--so) + var(--k)) 0 var(--ink)}
+[data-btn="4"] .b:hover{background-color:#fff;color:var(--ink)}[data-btn="4"] .b:hover:before{background-size:100% 1px,1px 100%,100% 1px,1px 100%}}
+@media(prefers-reduced-motion:reduce){[data-btn] .b:after{animation:none!important}}
